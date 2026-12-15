@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TUTOMATO • Nota Matematik Tambahan</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 0;
+      background-color: #f0f4f8;
+      color: #13314c;
+    }
+    /* Top Header & Controls */
+    .header {
+      background-color: #13314c;
+      color: white;
+      padding: 15px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+    }
+    .header-top {
+      max-width: 1050px;
+      margin: 0 auto 12px auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .brand-title {
+      font-size: 18px;
+      font-weight: bold;
+      letter-spacing: 0.5px;
+      color: #f3b73f;
+    }
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    /* Toggle Switches (Form 4/5 & BM/EN) */
+    .pill-toggle {
+      display: inline-flex;
+      background-color: #214a6e;
+      border-radius: 20px;
+      padding: 3px;
+      border: 1px solid #2f6696;
+    }
+    .toggle-btn {
+      background: transparent;
+      color: #cbd5e1;
+      border: none;
+      padding: 5px 12px;
+      border-radius: 16px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .toggle-btn.active {
+      background-color: #f3b73f;
+      color: #13314c;
+    }
+    .search-box {
+      padding: 8px 14px;
+      border-radius: 20px;
+      border: none;
+      width: 220px;
+      font-size: 14px;
+      outline: none;
+    }
+    /* Chapter Navigation Pills */
+    .nav-scroll {
+      max-width: 1050px;
+      margin: 0 auto;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+    }
+    .nav-scroll::-webkit-scrollbar { height: 6px; }
+    .nav-scroll::-webkit-scrollbar-thumb {
+      background: #2f6696;
+      border-radius: 3px;
+    }
+    .nav-btn {
+      background-color: #214a6e;
+      color: white;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+    .nav-btn:hover { background-color: #2f6696; }
+    .nav-btn.active {
+      background-color: #f3b73f;
+      color: #13314c;
+    }
+    .nav-btn.hidden { display: none; }
+
+    /* Toolbar (Zoom & Download) */
+    .toolbar {
+      max-width: 900px;
+      margin: 15px auto 10px auto;
+      padding: 0 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .chapter-heading {
+      font-size: 16px;
+      font-weight: bold;
+      margin: 0;
+    }
+    .action-btns {
+      display: flex;
+      gap: 8px;
+    }
+    .tool-btn {
+      background-color: #13314c;
+      color: white;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .tool-btn:hover { background-color: #214a6e; }
+    .download-btn { background-color: #1e7e6c; }
+    .download-btn:hover { background-color: #166153; }
+
+    /* Infographic Viewer */
+    .viewer-container {
+      max-width: 900px;
+      margin: 0 auto 40px auto;
+      padding: 0 15px;
+      overflow-x: auto;
+      text-align: center;
+    }
+    .infographic-img {
+      width: 100%;
+      height: auto;
+      border-radius: 8px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+      background: white;
+      transition: width 0.25s ease;
+      cursor: zoom-in;
+    }
+    .infographic-img.zoomed {
+      width: 150%;
+      max-width: none;
+      cursor: zoom-out;
+    }
+    .missing-box {
+      display: none;
+      background: white;
+      border: 2px dashed #cbd5e1;
+      border-radius: 8px;
+      padding: 60px 20px;
+      color: #64748b;
+      font-size: 15px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="header-top">
+      <div class="brand-title" id="brandTitle">🍅 TUTOMATO • NOTA MATEMATIK TAMBAHAN</div>
+      <div class="header-controls">
+        <!-- Form 4 / Form 5 Switch -->
+        <div class="pill-toggle">
+          <button class="toggle-btn" id="btn-t4" onclick="setForm('t4')">Tingkatan 4</button>
+          <button class="toggle-btn active" id="btn-t5" onclick="setForm('t5')">Tingkatan 5</button>
+        </div>
+        <!-- BM / EN Switch -->
+        <div class="pill-toggle">
+          <button class="toggle-btn active" id="btn-bm" onclick="setLanguage('bm')">BM</button>
+          <button class="toggle-btn" id="btn-en" onclick="setLanguage('en')">EN</button>
+        </div>
+        <input type="text" id="searchInput" class="search-box" placeholder="Cari bab atau topik..." onkeyup="filterChapters()">
+      </div>
+    </div>
+    <div class="nav-scroll" id="navContainer"></div>
+  </div>
+
+  <div class="toolbar">
+    <h2 class="chapter-heading" id="currentTitle">Memuatkan...</h2>
+    <div class="action-btns">
+      <button class="tool-btn" id="zoomBtn" onclick="toggleZoom()">🔍 Zum Masuk (150%)</button>
+      <a class="tool-btn download-btn" id="downloadBtn" href="#" download>⬇️ Muat Turun</a>
+    </div>
+  </div>
+
+  <div class="viewer-container">
+    <img id="display-img" class="infographic-img" src="" alt="Infographic Note" onclick="toggleZoom()" onerror="handleImageError()">
+    <div id="missing-box" class="missing-box">
+      <p id="missing-text">Nota untuk bab ini sedang dikemas kini. Sila semak semula nanti!</p>
+      <small id="missing-file" style="color: #94a3b8;"></small>
+    </div>
+  </div>
+
+  <script>
+    const uiText = {
+      bm: {
+        brand: "🍅 TUTOMATO • NOTA MATEMATIK TAMBAHAN",
+        t4: "Tingkatan 4",
+        t5: "Tingkatan 5",
+        searchPlaceholder: "Cari bab atau topik...",
+        zoomIn: "🔍 Zum Masuk (150%)",
+        zoomOut: "🔎 Zum Keluar (100%)",
+        download: "⬇️ Muat Turun",
+        missing: "Nota untuk bab ini sedang dikemas kini. Sila semak semula nanti!"
+      },
+      en: {
+        brand: "🍅 TUTOMATO • ADDITIONAL MATHEMATICS NOTES",
+        t4: "Form 4",
+        t5: "Form 5",
+        searchPlaceholder: "Search chapter or topic...",
+        zoomIn: "🔍 Zoom In (150%)",
+        zoomOut: "🔎 Zoom Out (100%)",
+        download: "⬇️ Download",
+        missing: "Notes for this chapter are coming soon. Please check back later!"
+      }
+    };
+
+    // Match these exact filenames (including .jpg / .jpeg / .png) with the files inside your GitHub 'images/' folder
+    const syllabusData = {
+      t4: [
+        {
+          bm: { label: "Bab 1: Fungsi", keywords: "hubungan domain julat fungsi gubahan songsang", fileName: "t4-bab1-bm.jpg" },
+          en: { label: "Ch 1: Functions", keywords: "relation domain range composite inverse function", fileName: "t4-bab1-en.jpg" }
+        },
+        {
+          bm: { label: "Bab 2: Fungsi Kuadratik", keywords: "punca pembezalayan b2-4ac bentuk verteks penyempurnaan kuasa dua", fileName: "t4-bab2-bm.jpg" },
+          en: { label: "Ch 2: Quadratic Functions", keywords: "roots discriminant vertex form completing the square", fileName: "t4-bab2-en.jpg" }
+        },
+        {
+          bm: { label: "Bab 3: Sistem Persamaan", keywords: "linear tiga pemboleh ubah tak linear penggantian penghapusan", fileName: "t4-bab3-bm.jpg" },
+          en: { label: "Ch 3: Systems of Equations", keywords: "linear three variables non-linear substitution elimination", fileName: "t4-bab3-en.jpg" }
+        },
+        {
+          bm: { label: "Bab 4: Indeks, Surd & Logaritma", keywords: "hukum indeks konjugat logaritma asas", fileName: "t4-bab4-bm.jpg" },
+          en: { label: "Ch 4: Indices, Surds & Logarithms", keywords: "laws of indices conjugate logarithm base", fileName: "t4-bab4-en.jpg" }
+        },
+        {
+          bm: { label: "Bab 5: Janjang", keywords: "janjang aritmetik geometri beza sepunya nisbah hasil tambah ketakterhinggaan", fileName: "t4-bab5-bm.jpg" },
+          en: { label: "Ch 5: Progressions", keywords: "arithmetic geometric common difference ratio sum to infinity", fileName: "t4-bab5-en.jpg" }
+        },
+        {
+          bm: { label: "Bab 6: Hukum Linear", keywords: "garis penyuaian terbaik tak linear kepada linear kecerunan pintasan", fileName: "t4-bab6-bm.jpg" },
+          en: { label: "Ch 6: Linear Law", keywords: "line of best fit non-linear to linear gradient intercept", fileName: "t4-bab6-en.jpg" }
+        },
+        {
+          bm: { label: "Bab 7: Geometri Koordinat", keywords: "pembahagi tembereng garis selari serenjang luas poligon lokus", fileName: "t4-bab7-bm.jpg" },
+          en: { label: "Ch 7: Coordinate Geometry", keywords: "divisor of line segment parallel perpendicular area polygon locus", fileName: "t4-bab7-en.jpg" }
+        },
+        {
+          bm: { label: "Bab 8: Vektor", keywords: "magnitud arah vektor unit segi tiga selari satah cartes", fileName: "t4-bab8-bm.jpg" },
+          en: { label: "Ch 8: Vectors", keywords: "magnitude direction unit vector triangle parallel cartesian plane", fileName: "t4-bab8-en.jpg" }
+        },
+        {
+          bm: { label: "Bab 9: Penyelesaian Segi Tiga", keywords: "petua sinus kosinus kes berambiguiti luas segi tiga tiga dimensi", fileName: "t4-bab9-bm.jpg" },
+          en: { label: "Ch 9: Solution of Triangles", keywords: "sine cosine rule ambiguous case area of triangle three dimensional", fileName: "t4-bab9-en.jpg" }
+        },
+        {
+          bm: { label: "Bab 10: Nombor Indeks", keywords: "indeks harga gubahan pemberat", fileName: "t4-bab10-bm.jpg" },
+          en: { label: "Ch 10: Index Number", keywords: "price index composite weightage", fileName: "t4-bab10-en.jpg" }
+        }
+      ],
+      t5: [
+        {
+          bm: { label: "Bab 1: Sukatan Membulat", keywords: "radian darjah panjang lengkok luas sektor", fileName: "t5-bab1-bm.jpg" },
+          en: { label: "Ch 1: Circular Measure", keywords: "radian degree arc length sector area", fileName: "t5-bab1-en.jpg" }
+        },
+        {
+          bm: { label: "Bab 2: Pembezaan", keywords: "had terbitan pertama kecerunan tangen normal titik pusingan", fileName: "t5-bab2-bm.jpg" },
+          en: { label: "Ch 2: Differentiation", keywords: "limit first derivative gradient tangent normal turning point", fileName: "t5-bab2-en.jpg" }
+        },
+        {
+          bm: { label: "Bab 3: Pengamiran", keywords: "kamiran tentu tak tentu luas di bawah lengkung isi padu kisaran", fileName: "t5-bab3-bm.jpg" },
+          en: { label: "Ch 3: Integration", keywords: "definite indefinite integral area under curve volume revolution", fileName: "t5-bab3-en.jpg" }
+        },
+        {
+          bm: { label: "Bab 4: Pilih Atur & Gabungan", keywords: "faktorial npr ncr bulatan secaman", fileName: "t5-bab4-bm.jpg" },
+          en: { label: "Ch 4: Permutations & Combinations", keywords: "factorial npr ncr circular identical objects", fileName: "t5-bab4-en.jpg" }
+        },
+        {
+          bm: { label: "Bab 5: Taburan Kebarangkalian", keywords: "diskret selanjar binomial normal skor z sifir", fileName: "t5-bab5-bm.jpg" },
+          en: { label: "Ch 5: Probability Distributions", keywords: "discrete continuous binomial normal z-score table", fileName: "t5-bab5-en.jpg" }
+        },
+        {
+          bm: { label: "Bab 6: Fungsi Trigonometri", keywords: "sukuan astc sudut rujukan graf identiti majmuk berganda", fileName: "t5-bab6-bm.jpg" },
+          en: { label: "Ch 6: Trigonometric Functions", keywords: "quadrant astc reference angle graph identity compound double", fileName: "t5-bab6-en.jpg" }
+        },
+        {
+          bm: { label: "Bab 7: Pengaturcaraan Linear", keywords: "ketaksamaan rantau terasas garis selidik bucu optimum", fileName: "t5-bab7-bm.jpg" },
+          en: { label: "Ch 7: Linear Programming", keywords: "inequality feasible region search line vertex optimal", fileName: "t5-bab7-en.jpg" }
+        },
+        {
+          bm: { label: "Bab 8: Kinematik Gerakan Linear", keywords: "sesaran halaju pecutan maksimum minimum", fileName: "t5-bab8-bm.jpg" },
+          en: { label: "Ch 8: Kinematics of Linear Motion", keywords: "displacement velocity acceleration maximum minimum", fileName: "t5-bab8-en.jpg" }
+        }
+      ]
+    };
+
+    let currentForm = 't5'; // Default to Tingkatan 5
+    let currentLang = 'bm'; // Default to Bahasa Melayu
+    let currentIndex = 3;   // Default to Bab 4 (index 3)
+    let isZoomed = false;
+
+    const navContainer = document.getElementById('navContainer');
+    const displayImg = document.getElementById('display-img');
+    const missingBox = document.getElementById('missing-box');
+    const missingText = document.getElementById('missing-text');
+    const missingFile = document.getElementById('missing-file');
+    const currentTitle = document.getElementById('currentTitle');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const zoomBtn = document.getElementById('zoomBtn');
+
+    function renderNav() {
+      navContainer.innerHTML = '';
+      const activeList = syllabusData[currentForm];
+      activeList.forEach((item, index) => {
+        const langData = item[currentLang];
+        const btn = document.createElement('button');
+        btn.className = 'nav-btn' + (index === currentIndex ? ' active' : '');
+        btn.textContent = langData.label;
+        btn.dataset.search = (langData.label + " " + langData.keywords).toLowerCase();
+        btn.onclick = () => selectNote(index);
+        navContainer.appendChild(btn);
+      });
+      filterChapters();
+    }
+
+    function selectNote(index) {
+      currentIndex = index;
+      if (isZoomed) toggleZoom();
+
+      const formPrefix = uiText[currentLang][currentForm];
+      const langData = syllabusData[currentForm][index][currentLang];
+      const imagePath = `images/${langData.fileName}`;
+
+      // Reset image and missing state
+      displayImg.style.display = 'inline-block';
+      missingBox.style.display = 'none';
+      downloadBtn.style.display = 'inline-flex';
+      zoomBtn.style.display = 'inline-flex';
+
+      displayImg.src = imagePath;
+      downloadBtn.href = imagePath;
+      downloadBtn.setAttribute('download', langData.fileName);
+      currentTitle.textContent = `${formPrefix} • ${langData.label}`;
+
+      document.querySelectorAll('.nav-btn').forEach((b, i) => {
+        b.classList.toggle('active', i === index);
+      });
+    }
+
+    function handleImageError() {
+      const langData = syllabusData[currentForm][currentIndex][currentLang];
+      displayImg.style.display = 'none';
+      downloadBtn.style.display = 'none';
+      zoomBtn.style.display = 'none';
+      missingBox.style.display = 'block';
+      missingText.textContent = uiText[currentLang].missing;
+      missingFile.textContent = `(Expected file: images/${langData.fileName})`;
+    }
+
+    function setForm(form) {
+      currentForm = form;
+      currentIndex = 0;
+
+      document.getElementById('btn-t4').classList.toggle('active', form === 't4');
+      document.getElementById('btn-t5').classList.toggle('active', form === 't5');
+
+      renderNav();
+      selectNote(currentIndex);
+    }
+
+    function setLanguage(lang) {
+      currentLang = lang;
+
+      document.getElementById('btn-bm').classList.toggle('active', lang === 'bm');
+      document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+
+      document.getElementById('brandTitle').textContent = uiText[lang].brand;
+      document.getElementById('btn-t4').textContent = uiText[lang].t4;
+      document.getElementById('btn-t5').textContent = uiText[lang].t5;
+      document.getElementById('searchInput').placeholder = uiText[lang].searchPlaceholder;
+      downloadBtn.textContent = uiText[lang].download;
+      zoomBtn.textContent = isZoomed ? uiText[lang].zoomOut : uiText[lang].zoomIn;
+
+      renderNav();
+      selectNote(currentIndex);
+    }
+
+    function toggleZoom() {
+      isZoomed = !isZoomed;
+      displayImg.classList.toggle('zoomed', isZoomed);
+      zoomBtn.textContent = isZoomed ? uiText[currentLang].zoomOut : uiText[currentLang].zoomIn;
+    }
+
+    function filterChapters() {
+      const query = document.getElementById('searchInput').value.toLowerCase();
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('hidden', !btn.dataset.search.includes(query));
+      });
+    }
+
+    window.onload = function() {
+      renderNav();
+      selectNote(currentIndex);
+    };
+  </script>
+
+</body>
+</html>
